@@ -33,6 +33,15 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    if (!EF.IsDesignTime)
+    {
+        using (var scope = app.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Database.Migrate();
+        }
+    }
+
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
