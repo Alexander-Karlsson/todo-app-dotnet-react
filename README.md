@@ -1,11 +1,13 @@
 # ToDo
 
-A small portfolio ToDo app with an ASP.NET Core Web API and a React + TypeScript frontend. The API stores todos in SQLite and exposes CRUD under `/api/todos`. The frontend shows the API health status; the todo UI is a later milestone.
+A small portfolio ToDo app with an ASP.NET Core Web API and a React + TypeScript frontend. The API stores todos in SQLite and exposes CRUD under `/api/todos`. The frontend lists those tasks and lets you add, complete, edit, and delete them.
+
+![The ToDo app with active and completed tasks, filters, and a remaining count](docs/screenshot.png)
 
 ## Tech stack
 
 - **Backend:** .NET 10 (current LTS), ASP.NET Core, Entity Framework Core, SQLite, OpenAPI with Swagger UI, xUnit
-- **Frontend:** React, TypeScript, Vite, ESLint
+- **Frontend:** React, TypeScript, Vite, Vitest, React Testing Library, ESLint
 
 ## Prerequisites
 
@@ -78,11 +80,24 @@ npm install
 npm run dev
 ```
 
-The app is served at http://localhost:5173. It calls `GET /api/health` and shows the status.
+The app is served at http://localhost:5173. Start the API first so the list and the health indicator can load.
 
 The API base URL comes from `VITE_API_BASE_URL`. When that variable is unset, the client uses `http://localhost:5080`. Copy `.env.example` to `.env` to point at a different API.
 
 The API allows the Vite dev server origin (`http://localhost:5173`) via CORS. Change `Cors:AllowedOrigins` in `backend/TodoApp.Api/appsettings.json` if the frontend origin is different.
+
+## Frontend
+
+The page talks to `/api/todos` and `/api/health`.
+
+- Lists tasks in the order the API returns (newest first), with the date a task was added or completed.
+- Adds a task from a form. The title is required, trimmed, and limited to 200 characters before it is sent. Press Enter to add another.
+- Marks a task complete or active, edits the title in place (Enter saves, Escape cancels), and deletes it.
+- Filters the list by all, active, or completed, and shows how many tasks are left.
+- Shows loading, empty, and error states. A failed load can be retried. Validation errors from the API (`application/problem+json`, including `errors` on a ProblemDetails body) are shown on the form or the task.
+- Shows whether the API health check is healthy or unavailable.
+
+The form fields have labels, the filter and task actions work from the keyboard, and focus moves to the title field when adding or when a validation message appears.
 
 ## Tests and checks
 
@@ -98,6 +113,9 @@ Frontend:
 
 ```bash
 cd frontend
+npm test
 npm run lint
 npm run build
 ```
+
+`npm test` runs Vitest and React Testing Library. Those tests mock `fetch` and cover loading, empty and error states, adding, client and API validation, toggling, inline edit, delete, and filtering.
