@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- The Actions NuGet cache restores the global packages folder only.
+         Leaving the implicit fallback folder on makes a cache hit fail restore with NU1403. -->
+    <DisableImplicitNuGetFallbackFolder>true</DisableImplicitNuGetFallbackFolder>
+  </PropertyGroup>
+</Project>
